@@ -7,6 +7,7 @@ from pathlib import Path
 import yaml
 
 from converter import convert
+from pipeline.collapse import collapse_subfolders
 
 
 def _make_input_zip(path: Path) -> bytes:
@@ -76,3 +77,20 @@ def test_github_action_collapse_input_defaults_to_false() -> None:
     run_script = next(step["run"] for step in action["runs"]["steps"] if step.get("id") == "run")
     assert 'if [ "$L2A_COLLAPSE" = "true" ]; then' in run_script
     assert "ARGS+=(--collapse)" in run_script
+
+
+def test_collapse_preserves_tex_class_names_without_extensions(tmp_path: Path) -> None:
+    main_tex = tmp_path / "main.tex"
+    shared_tex = tmp_path / "shared-pkg.tex"
+    class_file = tmp_path / "cas-dc.cls"
+    main_tex.write_text(
+        r"\documentclass[a4paper,fleqn,colorlinks,unicode,lineno]{cas-dc}",
+        encoding="utf-8",
+    )
+    shared_tex.write_text(r"\@ifclassloaded{cas-dc}", encoding="utf-8")
+    class_file.write_text("class contents", encoding="utf-8")
+
+    members, _ = collapse_subfolders(tmp_path, [main_tex, shared_tex, class_file])
+
+    assert r"\documentclass[a4paper,fleqn,colorlinks,unicode,lineno]{cas-dc}" == members["main.tex"].decode()
+    assert r"\@ifclassloaded{cas-dc}" == members["shared-pkg.tex"].decode()

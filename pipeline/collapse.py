@@ -65,16 +65,19 @@ def _rewrite_references(
         }
         for old_path in old_paths:
             for variant in _path_variants(old_path):
-                if variant == names[path]:
+                replacement = names[path]
+                if path.suffix.lower() in {".cls", ".sty"} and Path(variant).suffix.lower() != path.suffix.lower():
+                    replacement = Path(replacement).stem
+                if variant == replacement:
                     continue
                 if variant in ambiguous:
                     continue
                 previous = replacements.get(variant)
-                if previous is not None and previous != names[path]:
+                if previous is not None and previous != replacement:
                     replacements.pop(variant)
                     ambiguous.add(variant)
                 elif variant not in replacements:
-                    replacements[variant] = names[path]
+                    replacements[variant] = replacement
 
     for directory in directories:
         old_paths = {
