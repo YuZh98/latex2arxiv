@@ -50,6 +50,7 @@ class Issues:
         self.compile_result: dict | None = None
         # --flatten state (always present in the JSON payload).
         self.flatten: bool = False
+        self.collapse: bool = False
         self.inlined_files: list[str] = []
         self.metadata: dict | None = None
 

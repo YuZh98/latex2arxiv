@@ -43,6 +43,7 @@ The action accepts a directory or a `.zip` for `input`. If a directory, it's zip
 | `config` | (none) | Path to a YAML config for custom removal rules. |
 | `dry-run` | `'true'` | If `'false'`, emit the cleaned zip alongside the input. |
 | `flatten` | `'false'` | If `'true'`, inline `\input` / `\include` / `\subfile` into a single `.tex`. |
+| `collapse` | `'false'` | If `'true'`, move files in subfolders to the ZIP root and update file references. |
 | `resize` | `''` | Pixel cap for image downscaling (e.g. `'1600'`); empty disables resizing. |
 | `version` | (latest) | Pin a specific `latex2arxiv` version (e.g. `'1.3.2'`). |
 | `python-version` | `'3.12'` | Python version used to install `latex2arxiv`. |

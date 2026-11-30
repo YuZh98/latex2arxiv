@@ -71,7 +71,7 @@ On a real statistics paper ([arXiv:2504.11630](https://arxiv.org/abs/2504.11630)
 | 🚨 | **Catches submission blockers before you upload** | `[error]` for shell-escape packages that will fail on arXiv (`pythontex`, `minted` without its `_minted` cache); `[warn]` for biblatex `.bbl` version mismatches, missing index files, oversized output, undefined citations, problematic filenames — [full list](#pre-flight-checks) |
 | 🗺️ | **Guides you through upload** | `--guide` extracts title, authors, abstract, page/figure/table counts and writes a step-by-step arXiv upload walkthrough |
 
-Also: `--flatten` (single-file output, [docs](materials/flatten.md)), `--json` (CI integration, [schema](materials/json-schema.md)), `--resize` (image downscaling), `--dry-run` (preview without writing), BibTeX normalization.
+Also: `--flatten` (single-file output, [docs](materials/flatten.md)), `--collapse` (move files to the ZIP root, [docs](materials/collapse.md)), `--json` (CI integration, [schema](materials/json-schema.md)), `--resize` (image downscaling), `--dry-run` (preview without writing), BibTeX normalization.
 
 Dependency tracking respects `\input`, `\include`, `\subfile`, `\includegraphics`, `\graphicspath`, `\bibliography`, and biblatex's `\addbibresource` (optional arguments included). Citation analysis understands natbib and the biblatex families (`\autocite`, `\parencite`, `\textcite`, multicite forms) and reads both BibTeX and biblatex `.bbl` formats. Commented-out commands are ignored.
 

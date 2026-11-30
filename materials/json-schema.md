@@ -38,6 +38,7 @@ latex2arxiv paper.zip --dry-run --json | jq .
   },
   "compile": null,                                        // always null in v1.0; reserved for a future --compile result shape
   "flatten": false,                                       // true when --flatten was passed; mirrors the flag
+  "collapse": false,                                      // true when --collapse was passed; mirrors the flag
   "inlined_files": [],                                    // list of fragment .tex files that were inlined when --flatten is on (empty otherwise)
   "metadata": null                                        // extracted paper metadata (see below); null on fatal errors or when extraction fails
 }
@@ -99,6 +100,8 @@ value here.
   / `\subfile` into the main `.tex`.
 - **`inlined_files`** is the list of fragment files that `--flatten`
   inlined (relative paths). Empty when `flatten: false`.
+- **`collapse`** mirrors the `--collapse` flag. `false` by default; `true`
+  when the output ZIP is written with all files at its root.
 - **`metadata`** contains extracted paper metadata when available:
   `{"title": str, "authors": str, "abstract": str, "stats": {"figures": int, "tables": int, "pages": int|null}}`.
   `null` on fatal errors or when the main `.tex` content cannot be parsed.
@@ -125,6 +128,7 @@ error captured under `errors` and exit code 1:
   "sizes": {"input_bytes": null, "output_bytes": null, "uncompressed_bytes": null},
   "compile": null,
   "flatten": false,
+  "collapse": false,
   "inlined_files": [],
   "metadata": null
 }
