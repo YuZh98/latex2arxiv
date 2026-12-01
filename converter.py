@@ -35,6 +35,7 @@ from pipeline.deps import (
 from pipeline.config import load_config
 from pipeline.images import DEFAULT_MAX_PX
 from pipeline.flatten import flatten_tex
+from pipeline.collapse import collapse_subfolders
 from pipeline.guide import extract_metadata, count_stats, format_summary, format_guide, _count_pages
 
 from pipeline.preflight import (
@@ -96,10 +97,12 @@ def convert(
     dry_run: bool = False,
     flatten: bool = False,
     guide: bool = False,
+    collapse: bool = False,
 ) -> Issues:
     main_hint = normalize_main_hint(main_hint)
     issues = Issues()
     issues.flatten = flatten
+    issues.collapse = collapse
     with tempfile.TemporaryDirectory() as tmpdir:
         root = Path(tmpdir)
 
@@ -375,10 +378,28 @@ def convert(
             issues.sizes_output = None
             return issues
 
-        with zipfile.ZipFile(output_zip, "w", zipfile.ZIP_DEFLATED) as zf:
-            for path in sorted(root.rglob("*")):
-                if path.is_file():
-                    zf.write(path, path.relative_to(root))
+        if collapse:
+            members, collapsed_names = collapse_subfolders(root, kept_files)
+            issues.kept_files = sorted(members)
+            issues.main_tex = collapsed_names[main_tex]
+            issues.sizes_uncompressed = sum(len(content) for content in members.values())
+            fd, temp_archive_name = tempfile.mkstemp(
+                prefix=f".{output_zip.name}.", suffix=".tmp", dir=output_zip.parent
+            )
+            os.close(fd)
+            temp_archive = Path(temp_archive_name)
+            try:
+                with zipfile.ZipFile(temp_archive, "w", zipfile.ZIP_DEFLATED) as zf:
+                    for name, content in sorted(members.items()):
+                        zf.writestr(name, content)
+                os.replace(temp_archive, output_zip)
+            finally:
+                temp_archive.unlink(missing_ok=True)
+        else:
+            with zipfile.ZipFile(output_zip, "w", zipfile.ZIP_DEFLATED) as zf:
+                for path in sorted(root.rglob("*")):
+                    if path.is_file():
+                        zf.write(path, path.relative_to(root))
 
         _check_output_size(output_zip, issues)
         print(f"\nDone → {output_zip}")
@@ -419,7 +440,7 @@ def convert(
             print(f"  [warn] could not generate upload summary: {exc}")
 
     if compile_pdf:
-        _compile(output_zip, main_hint)
+        _compile(output_zip, issues.main_tex if collapse else main_hint)
         # Update guide with page count from compiled PDF
         compiled_pdf = output_zip.with_suffix(".pdf")
         if compiled_pdf.exists() and issues.metadata:
@@ -468,6 +489,7 @@ def _emit_json(issues: Issues) -> None:
         },
         "compile": issues.compile_result,
         "flatten": issues.flatten,
+        "collapse": issues.collapse,
         "inlined_files": issues.inlined_files,
         "metadata": issues.metadata,
     }
@@ -546,6 +568,7 @@ def _do_convert(args: argparse.Namespace, cleanup_tmp: list[str]) -> Issues:
                 config_path=demo_config,
                 dry_run=args.dry_run,
                 flatten=args.flatten,
+                collapse=args.collapse,
                 guide=args.guide,
             )
 
@@ -565,6 +588,7 @@ def _do_convert(args: argparse.Namespace, cleanup_tmp: list[str]) -> Issues:
         config_path=config_path,
         dry_run=args.dry_run,
         flatten=args.flatten,
+        collapse=args.collapse,
         guide=args.guide,
     )
 
@@ -596,6 +620,11 @@ def main():
     )
     parser.add_argument(
         "--flatten", action="store_true", help="Inline every \\input / \\include / \\subfile into the main .tex"
+    )
+    parser.add_argument(
+        "--collapse",
+        action="store_true",
+        help="Move files in subfolders to the ZIP root and update file references",
     )
     parser.add_argument(
         "--guide", action="store_true", help="Write a detailed arXiv upload guide to a text file alongside the output"

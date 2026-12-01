@@ -1909,6 +1909,7 @@ _TOP_LEVEL_JSON_KEYS = {
     "sizes",
     "compile",
     "flatten",
+    "collapse",
     "inlined_files",
     "metadata",
 }

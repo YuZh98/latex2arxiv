@@ -31,6 +31,10 @@ inputs:
     description: 'Inline every \input / \include / \subfile into the main .tex. "true" or "false". Default: false.'
     required: false
     default: 'false'
+  collapse:
+    description: 'Move files from subfolders to the ZIP root and update file references. "true" or "false". Default: false.'
+    required: false
+    default: 'false'
   resize:
     description: 'Downscale images to this max pixel dimension (e.g. "1600"). Empty disables resizing. Default: empty.'
     required: false
@@ -71,6 +75,7 @@ runs:
         L2A_CONFIG: ${{ inputs.config }}
         L2A_DRY_RUN: ${{ inputs.dry-run }}
         L2A_FLATTEN: ${{ inputs.flatten }}
+        L2A_COLLAPSE: ${{ inputs.collapse }}
         L2A_RESIZE: ${{ inputs.resize }}
       run: |
         set -e
@@ -87,6 +92,9 @@ runs:
         fi
         if [ "$L2A_FLATTEN" = "true" ]; then
           ARGS+=(--flatten)
+        fi
+        if [ "$L2A_COLLAPSE" = "true" ]; then
+          ARGS+=(--collapse)
         fi
         if [ -n "$L2A_RESIZE" ]; then
           ARGS+=(--resize "$L2A_RESIZE")

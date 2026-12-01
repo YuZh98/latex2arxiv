@@ -656,6 +656,7 @@ class TestJsonFieldCompleteness:
         "sizes",
         "compile",
         "flatten",
+        "collapse",
         "inlined_files",
         "metadata",
     }
